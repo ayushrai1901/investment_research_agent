@@ -664,8 +664,6 @@ investment_research_agent/
 │       ├── outputs.tf                 # Terraform outputs
 │
 ├── architecture/                      # Diagrams & visuals
-│
-├──Readme.md
 ```
 
 **Key Directories:**
