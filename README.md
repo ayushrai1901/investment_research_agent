@@ -17,8 +17,9 @@ See docs/design-decisions.md for architecture rationale.
 The Investment Research Agent follows a **local-first, agentic architecture** with a clearly defined AWS production deployment path.
 
 The system is designed to run locally at zero cost for development and assessment, while remaining fully **AWS-compatible** for production deployment using Amazon API Gateway, AWS Lambda, Amazon Bedrock (Claude), Amazon S3, and CloudWatch. Infrastructure is defined using Terraform but is **not deployed as part of this assessment**.
+![Architecture Diagram]
+![alt text](architecture/architecture-diagram.png)
 
-![Architecture Diagram](D:\investment_research_agent\architecture\architecture-diagram.png)
 
 
 ### 1. Install Dependencies
