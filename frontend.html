@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Research Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .data-sources {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .data-sources strong {
+            color: #333;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        #query {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        #query:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            display: none;
+            padding: 20px;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .section {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .metric {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 15px 0;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .metric-card h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .metric-card .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .metric-card .label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .tool-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .sentiment {
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .sentiment .label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .sentiment .value {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .headline-item {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .headline-item:hover {
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+            transform: translateX(4px);
+        }
+        
+        .headline-link {
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        
+        .headline-link:hover {
+            text-decoration: underline;
+            color: #764ba2;
+        }
+        
+        .headline-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .correction-notice {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #333;
+        }
+        
+        .correction-notice strong {
+            color: #856404;
+        }
+        
+        .info-message {
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #333;
+        }
+        
+        .info-message strong {
+            color: #667eea;
+        }
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .sample-queries {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .sample-queries h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .sample-btn {
+            display: inline-block;
+            background: #f0f4ff;
+            color: #667eea;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #667eea;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .sample-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Investment Research Agent</h1>
+        <p class="subtitle">AI-powered analysis of semiconductor companies using live market data</p>
+        
+        <div class="data-sources">
+            <strong>📡 Data Sources:</strong> Yahoo Finance (live market data: P/E, revenue, market cap) + 
+            <strong>RSS Feeds</strong> (live news headlines & sentiment)
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="query" 
+                placeholder="E.g., Compare NVDA and AMD on revenue growth. What are Intel's competitive threats? Show P/E comparison of NVDA, AMD, INTC"
+            >
+            <button onclick="analyzeQuery()">Analyze</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            ⏳ Analyzing... Please wait...
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div id="corrections"></div>
+        
+        <div id="infoMessage"></div>
+        
+        <div class="results" id="results">
+            <div class="section">
+                <h2>🔧 Tools Invoked</h2>
+                <div id="toolsUsed"></div>
+            </div>
+            
+            <div class="section">
+                <h2>💹 Market Data</h2>
+                <div id="marketData"></div>
+                <div style="margin-top:12px">
+                    <button id="showChartBtn" class="sample-btn" style="background:#28a745;color:#fff;border:none;display:none;">Show Comparison Chart</button>
+                </div>
+                <div style="margin-top:12px; display:none" id="chartContainer">
+                    <canvas id="comparisonChart" width="800" height="320"></canvas>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>📰 News & Sentiment</h2>
+                <div id="newsSentiment"></div>
+            </div>
+            
+            <div class="section">
+                <h2>📋 Analyst Report</h2>
+                <div class="analysis-text" id="analysis"></div>
+            </div>
+            
+            <div class="section">
+                <h2>🎯 Structured Output</h2>
+                <pre id="structured" style="background: white; padding: 15px; border-radius: 5px; overflow-x: auto;"></pre>
+            </div>
+        </div>
+        
+        <div class="sample-queries">
+            <h3>📌 Sample Queries:</h3>
+            <div class="sample-btn" onclick="setQuery('Compare NVDA and AMD on revenue growth and market position')">
+                NVDA vs AMD
+            </div>
+            <div class="sample-btn" onclick="setQuery('What is the news sentiment around Intel and AMD?')">
+                News Sentiment
+            </div>
+            <div class="sample-btn" onclick="setQuery('Show P/E and market cap comparison of NVDA, AMD, and INTC')">
+                P/E Comparison
+            </div>
+            <div class="sample-btn" onclick="setQuery('Assess Intel competitive threats from AMD and NVIDIA')">
+                Competitive Threats
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function setQuery(q) {
+            document.getElementById('query').value = q;
+            analyzeQuery();
+        }
+        
+        async function analyzeQuery() {
+            const query = document.getElementById('query').value.trim();
+            if (!query) {
+                showError('Please enter a query');
+                return;
+            }
+            
+            showLoading(true);
+            hideError();
+            document.getElementById('results').style.display = 'none';
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+                
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                showError(`Error: ${error.message}`);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function displayResults(result) {
+            // Tools invoked
+            const tools = result.invoked_tools || [];
+            const toolsHtml = tools.length > 0 
+                ? tools.map(t => `<span class="tool-badge">${t}</span>`).join('')
+                : '<span style="color: #999;">No tools invoked</span>';
+            document.getElementById('toolsUsed').innerHTML = toolsHtml;
+           
+               // Display ticker corrections
+               const corrections = result.ticker_corrections || [];
+               if (corrections.length > 0) {
+                   let correctionHtml = '<div class="correction-notice"><strong>⚠️ Ticker Corrections:</strong><ul style="margin: 10px 0 0 20px;">';
+                   corrections.forEach(c => {
+                       correctionHtml += `<li>'<strong>${c.input}</strong>' → <strong style="color: #28a745;">${c.output}</strong></li>`;
+                   });
+                   correctionHtml += '</ul></div>';
+                   document.getElementById('corrections').innerHTML = correctionHtml;
+                   document.getElementById('corrections').style.display = 'block';
+               } else {
+                   document.getElementById('corrections').style.display = 'none';
+               }
+           
+               // Display info/error message
+               if (result.message) {
+                   let msgHTML = `<div class="info-message"><strong>ℹ️ Info:</strong> ${result.message}</div>`;
+                   document.getElementById('infoMessage').innerHTML = msgHTML;
+                   document.getElementById('infoMessage').style.display = 'block';
+               } else {
+                   document.getElementById('infoMessage').style.display = 'none';
+               }
+            
+            // Keep latest result for charting
+            try { lastResult = result; } catch (e) { window.lastResult = result; }
+
+            // Market data
+            const marketData = result.data?.market_data || {};
+            let marketHtml = '';
+            for (const [ticker, metrics] of Object.entries(marketData)) {
+                marketHtml += `<div class="metric-card">
+                    <h3>${ticker}</h3>
+                    <div class="metric">
+                        ${metrics.marketCap ? `
+                        <div>
+                            <div class="label">Market Cap</div>
+                            <div class="value">$${(metrics.marketCap / 1e12).toFixed(2)}T</div>
+                        </div>` : ''}
+                        ${metrics.trailingPE ? `
+                        <div>
+                            <div class="label">P/E Ratio (Trailing)</div>
+                            <div class="value">${metrics.trailingPE.toFixed(2)}</div>
+                        </div>` : ''}
+                        ${metrics.forwardPE ? `
+                        <div>
+                            <div class="label">P/E (Forward)</div>
+                            <div class="value">${metrics.forwardPE.toFixed(2)}</div>
+                        </div>` : ''}
+                        ${metrics.revenueGrowth ? `
+                        <div>
+                            <div class="label">Revenue Growth</div>
+                            <div class="value">${(metrics.revenueGrowth * 100).toFixed(1)}%</div>
+                        </div>` : ''}
+                        ${metrics.grossMargins ? `
+                        <div>
+                            <div class="label">Gross Margin</div>
+                            <div class="value">${(metrics.grossMargins * 100).toFixed(1)}%</div>
+                        </div>` : ''}
+                    </div>
+                </div>`;
+            }
+            document.getElementById('marketData').innerHTML = marketHtml || '<p style="color: #999;">No market data retrieved</p>';
+            // Show chart button if we have at least one ticker with data
+            try {
+                const tickers = Object.keys(marketData || {});
+                document.getElementById('showChartBtn').style.display = tickers.length ? 'inline-block' : 'none';
+            } catch (e) {
+                document.getElementById('showChartBtn').style.display = 'none';
+            }
+            
+            // News sentiment
+            const newsSummary = result.data?.news?.summary || {};
+            let newsHtml = '';
+            if (newsSummary.count) {
+                newsHtml = `
+                    <div class="sentiment">
+                        <div class="label">Headlines Count: ${newsSummary.count}</div>
+                        <div class="label">Average Sentiment</div>
+                        <div class="value">${(newsSummary.avg_sentiment || 0).toFixed(3)}</div>
+                    </div>
+                    ${newsSummary.top_headlines ? `
+                    <div style="margin-top: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 10px;">Top Headlines:</div>
+                        ${newsSummary.top_headlines.map(h => `
+                        <div class="headline-item">
+                            <a href="${h.link}" target="_blank" class="headline-link" title="Click to read full article">
+                                🔗 ${h.title}
+                            </a>
+                            <div class="headline-date">${new Date(h.published).toLocaleDateString()} | ${new Date(h.published).toLocaleTimeString()}</div>
+                        </div>`).join('')}
+                    </div>` : ''}
+                `;
+            } else {
+                newsHtml = '<p style="color: #999;">No news data retrieved</p>';
+            }
+            document.getElementById('newsSentiment').innerHTML = newsHtml;
+            
+            // Analysis
+            document.getElementById('analysis').textContent = result.analysis || 'No analysis generated';
+            
+            // Structured output
+            document.getElementById('structured').textContent = JSON.stringify(result.structured, null, 2);
+            
+            document.getElementById('results').style.display = 'block';
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        
+        function showError(msg) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('query').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') analyzeQuery();
+        });
+    </script>
+    <!-- Chart.js for rendering comparison charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let lastResult = null;
+        let chartInstance = null;
+
+        // Ensure the button exists and attach handler after DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('showChartBtn');
+            if (!btn) return;
+            btn.addEventListener('click', async function() {
+                // Use latest result (set in displayResults)
+                const result = (typeof lastResult !== 'undefined' && lastResult) ? lastResult : window.lastResult;
+                if (!result) return alert('No data to chart. Run a comparison query first.');
+
+                const tickers = Object.keys(result.data?.market_data || {});
+                if (!tickers.length) return alert('No market data available for charting.');
+
+                // First try historical time series
+                try {
+                    const resp = await fetch('/historical', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ tickers, period: '1y', interval: '1d' })
+                    });
+                    const payload = await resp.json();
+                    if (payload.error) throw new Error(payload.error || 'historical fetch failed');
+
+                    const series = payload.series || {};
+                    // If we got any non-empty series, render time series
+                    const hasSeries = Object.values(series).some(arr => Array.isArray(arr) && arr.length > 0);
+                    if (hasSeries) {
+                        renderTimeSeriesChart(series);
+                        return;
+                    }
+                } catch (e) {
+                    // fall through to numeric comparison
+                }
+
+                // Fallback: show bar comparison of key metrics (P/E, Market Cap)
+                const marketData = result.data?.market_data || {};
+                renderFallbackComparison(marketData);
+            });
+        });
+
+        function renderTimeSeriesChart(series) {
+            const labelsSet = new Set();
+            const datasets = [];
+            const colors = ['#667eea','#764ba2','#28a745','#e76f51','#2a9d8f'];
+            let ci = 0;
+
+            for (const [ticker, points] of Object.entries(series)) {
+                const sorted = (points || []).sort((a,b) => new Date(a.date) - new Date(b.date));
+                sorted.forEach(p => labelsSet.add(p.date.split('T')[0]));
+            }
+
+            const labels = Array.from(labelsSet).sort((a,b) => new Date(a) - new Date(b));
+
+            for (const [ticker, points] of Object.entries(series)) {
+                const map = {};
+                (points || []).forEach(p => map[p.date.split('T')[0]] = p.close);
+                const data = labels.map(d => map[d] ?? null);
+                datasets.push({
+                    label: ticker,
+                    data,
+                    borderColor: colors[ci % colors.length],
+                    backgroundColor: colors[ci % colors.length],
+                    spanGaps: true,
+                    tension: 0.2,
+                });
+                ci += 1;
+            }
+
+            document.getElementById('chartContainer').style.display = 'block';
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { x: { display: true }, y: { display: true } }
+                }
+            });
+        }
+
+        function renderFallbackComparison(marketData) {
+            const tickers = Object.keys(marketData || {});
+            if (!tickers.length) return alert('No market metrics available for fallback chart.');
+
+            // Prepare P/E and Market Cap arrays
+            const peData = [];
+            const mcData = [];
+            const labels = [];
+            tickers.forEach(t => {
+                const m = marketData[t] || {};
+                labels.push(t);
+                peData.push(m.trailingPE || null);
+                mcData.push(m.marketCap ? Number(m.marketCap / 1e9).toFixed(2) : null); // in billions
+            });
+
+            // Render grouped bar chart with two datasets
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'P/E (Trailing)', data: peData, backgroundColor: '#667eea', yAxisID: 'y_pe' },
+                        { label: 'Market Cap (USD billions)', data: mcData, backgroundColor: '#28a745', yAxisID: 'y_mc' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top' } },
+                    scales: {
+                        y_pe: { type: 'linear', position: 'left', title: { display: true, text: 'P/E' } },
+                        y_mc: { type: 'linear', position: 'right', title: { display: true, text: 'Market Cap (B)' }, grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+            document.getElementById('chartContainer').style.display = 'block';
+        }
+</body>
+</html>

@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+yfinance
+feedparser
+sentence-transformers
+faiss-cpu
+PyPDF2
+requests
+pydantic
+transformers

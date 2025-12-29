@@ -1,0 +1,23 @@
+ARCHITECTURE DIAGRAM (ASCII placeholder)
+
+Client -> API Gateway (local: FastAPI `/analyze`) -> Lambda (local: Orchestrator)
+Orchestrator:
+ - Parses query
+ - Calls Market Data Tool (yfinance)
+ - Calls News Tool (RSS + sentiment)
+ - Calls Document RAG Tool (FAISS + SentenceTransformers) [local optional]
+ - Calls LLM Layer (Bedrock-like abstraction; local mock)
+ - Aggregates structured analyst report
+
+Storage:
+ - Documents stored in S3 (represented locally under `data/documents`)
+ - Vectorstore: FAISS index directory `backend/vectorstore/faiss_index`
+
+Dataflow:
+1. User POST /analyze with natural language query
+2. FastAPI routes to Orchestrator
+3. Orchestrator decides tools, fetches market/news/docs
+4. Orchestrator composes prompt + calls LLM abstraction
+5. Response returned with structured analysis and citations
+
+Note: This file is a text placeholder; replace with a PNG diagram for presentations.
