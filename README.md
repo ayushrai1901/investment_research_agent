@@ -648,14 +648,14 @@ investment_research_agent/
 ├── test_agent.py                      # Test script
 │
 ├── docs/                              # Documentation (8 files)
-│   ├── design-decisions.md            # Architecture & rationale
+│
 │   ├── LLD.md                         # Low-level design
 │   ├── BUSINESS_VALUE.md              # ROI & business case
 │   ├── BEDROCK_ALIGNMENT.md           # Bedrock migration guide
 │   ├── OBSERVABILITY.md               # Logging & tracing
 │   ├── COST_MODEL.md                  # Financial analysis
 │   ├── PROJECT_SUMMARY.md             # Project overview
-│   └── CTO_REVIEW_CHECKLIST.md        # Review guide
+│
 │
 ├── infra/
 │   └── terraform/
@@ -665,9 +665,7 @@ investment_research_agent/
 │
 ├── architecture/                      # Diagrams & visuals
 │
-├── DELIVERY_REPORT.md                 # Delivery summary
-├── QUICK_REFERENCE.md                 # Navigation guide
-└── VALIDATION_REPORT.md               # Validation checklist
+├──Readme.md
 ```
 
 **Key Directories:**
